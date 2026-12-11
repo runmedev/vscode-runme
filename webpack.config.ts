@@ -42,7 +42,8 @@ const baseConfig: Partial<Configuration> = {
       {
         test: /\.ts$/,
         exclude: /node_modules/,
-        use: [{ loader: 'ts-loader' }],
+        // esnext keeps import() so webpack can split lazy modules into chunks
+        use: [{ loader: 'ts-loader', options: { compilerOptions: { module: 'esnext' } } }],
       },
       {
         test: /\.m?js/,

@@ -103,9 +103,7 @@ import PanelManager from './panels/panelManager'
 import { isDocumentSessionOutputs, ISerializer } from './serializer'
 import { askAlternativeOutputsAction, openSplitViewAsMarkdownText } from './commands'
 import { handlePlatformApiMessage } from './messages/platformRequest'
-import { handleGCPMessage } from './messages/gcp'
 import { IPanel } from './panels/base'
-import { handleAWSMessage } from './messages/aws'
 import { SessionEnvStoreType } from './grpc/runner/v1'
 import ContextState from './contextState'
 import { uri as runUriResource } from './executors/resource'
@@ -599,13 +597,21 @@ export class Kernel implements Disposable {
         ClientMessages.gcpLoadServices,
       ].includes(message.type)
     ) {
-      return handleGCPMessage({ messaging: this.messaging, message, editor })
+      return (await import('./messages/gcp')).handleGCPMessage({
+        messaging: this.messaging,
+        message,
+        editor,
+      })
     } else if (
       [ClientMessages.awsEC2InstanceAction, ClientMessages.awsEKSClusterAction].includes(
         message.type,
       )
     ) {
-      return handleAWSMessage({ messaging: this.messaging, message, editor })
+      return (await import('./messages/aws')).handleAWSMessage({
+        messaging: this.messaging,
+        message,
+        editor,
+      })
     } else if (message.type === ClientMessages.gistCell) {
       TelemetryReporter.sendRawTelemetryEvent(message.output.telemetryEvent)
       return handleGistMessage({

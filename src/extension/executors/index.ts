@@ -14,8 +14,6 @@ import { ExecResourceType } from '../utils'
 
 import { sh, bash } from './task'
 import { github } from './github'
-import { gcp } from './gcp'
-import { aws } from './aws'
 import { dagger } from './dagger'
 
 export interface IKernelExecutorOptions {
@@ -52,5 +50,9 @@ export const ENV_STORE_MANAGER: IEnvironmentManager = {
     Object.entries(DEFAULT_ENV).map(([key, val]) => ENV_STORE.set(key, val))
   },
 }
+
+// cloud SDKs are ~90 MB of bundle: load them only when a gcp/aws cell runs
+const gcp: IKernelExecutor = async (e) => (await import('./gcp')).gcp(e)
+const aws: IKernelExecutor = async (e) => (await import('./aws')).aws(e)
 
 export default { sh, bash, github, gcp, aws, daggerCall: dagger }
